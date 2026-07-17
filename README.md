@@ -49,19 +49,22 @@ Since the project is built with vanilla client-side code, it doesn't require any
 
 ### Running Locally
 
-To run the application locally, serve the root directory using any local web server.
+You can run the application locally in one of the following ways:
 
-#### Option A: Using Node.js
+#### Option A: Open directly in a browser
+Double-click `index.html` (or drag and drop it into a browser tab) to open and run the application directly from your local file system.
+
+#### Option B: Using Node.js
 ```bash
 npx serve .
 ```
 
-#### Option B: Using Python
+#### Option C: Using Python
 ```bash
 python -m http.server 8080
 ```
 
-Once started, open `http://localhost:8080` in your web browser.
+If serving via Node.js or Python, open the server address (e.g., `http://localhost:8080` or `http://localhost:3000`) in your web browser.
 
 ---
 
