@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sudokugen — printable puzzle worksheets</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body>
+    <header class="toolbar">
+        <div class="toolbar-primary">
+            <div class="brand">
+                <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="2" width="20" height="20" rx="1"/>
+                    <line x1="8" y1="2" x2="8" y2="22"/><line x1="16" y1="2" x2="16" y2="22"/>
+                    <line x1="2" y1="8" x2="22" y2="8"/><line x1="2" y1="16" x2="22" y2="16"/>
+                </svg>
+                <span class="brand-name">sudokugen</span>
+            </div>
+
+            <div class="toolbar-actions">
+                <div class="difficulty-group">
+                    <button class="pill active" data-diff="easy">Easy</button>
+                    <button class="pill" data-diff="medium">Medium</button>
+                    <button class="pill" data-diff="hard">Hard</button>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Puzzles</label>
+                    <div class="stepper">
+                        <button class="step-btn" id="puzzles-dec" aria-label="Decrease puzzles">−</button>
+                        <span class="step-value" id="puzzles-value">4</span>
+                        <button class="step-btn" id="puzzles-inc" aria-label="Increase puzzles">+</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Per page</label>
+                    <div class="per-page-group">
+                        <button class="pp-btn" data-pp="1">1</button>
+                        <button class="pp-btn" data-pp="2">2</button>
+                        <button class="pp-btn active" data-pp="4">4</button>
+                    </div>
+                </div>
+
+                <div class="summary">
+                    <span id="page-count-info">1</span> <span id="page-label">page</span><span class="summary-sep">·</span>
+                    <span id="puzzle-count-info">4</span> <span id="puzzle-label">puzzles</span>
+                </div>
+
+                <button class="btn btn-primary" id="generate-btn">Generate</button>
+                <button class="btn btn-secondary" id="download-btn" disabled>Save PDF</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="workspace" id="workspace">
+        <div class="preview-stage" id="preview-stage">
+            <div class="empty-state" id="empty-state">
+                <div class="empty-grid"></div>
+                <p class="empty-heading">Generate your first set</p>
+                <p class="empty-desc">Choose difficulty and quantity above, then click <strong>Generate</strong>.</p>
+            </div>
+        </div>
+
+        <div class="page-nav" id="page-nav" hidden>
+            <button class="nav-btn" id="nav-prev" aria-label="Previous page">←</button>
+            <div class="nav-dots" id="nav-dots"></div>
+            <button class="nav-btn" id="nav-next" aria-label="Next page">→</button>
+        </div>
+
+        <div class="generating-overlay" id="gen-overlay" hidden>
+            <div class="gen-spinner"></div>
+            <span>Generating&hellip;</span>
+        </div>
+    </main>
+
+    <script src="lib/jspdf.umd.min.js"></script>
+    <script src="solver.js"></script>
+    <script src="pdf.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
