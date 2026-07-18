@@ -6,6 +6,7 @@
         quantityMode: 'puzzles',
         totalPuzzles: 4,
         puzzlesPerPage: 4,
+        solutionsMultiplier: 5,
         puzzles: [],
         sessionHistory: new Set(),
         currentPage: 0
@@ -13,7 +14,7 @@
 
     function getTotalPages() {
         const puzzlePages = Math.ceil(state.totalPuzzles / state.puzzlesPerPage);
-        const solutionsPerPage = state.puzzlesPerPage * 2;
+        const solutionsPerPage = state.puzzlesPerPage * state.solutionsMultiplier;
         const solutionPages = Math.ceil(state.totalPuzzles / solutionsPerPage);
         return puzzlePages + solutionPages;
     }
@@ -46,6 +47,7 @@
         setupQuantityMode();
         setupPuzzlesStepper();
         setupPerPage();
+        setupSolutionsPerPage();
         updateSummary();
 
         generateBtn.addEventListener('click', handleGenerate);
@@ -135,7 +137,37 @@
                     state.totalPuzzles = pages * state.puzzlesPerPage;
                 }
                 
-                updateSummary();
+                if (state.puzzles.length > 0) {
+                    const total = getTotalPages();
+                    if (state.currentPage >= total) {
+                        state.currentPage = total - 1;
+                    }
+                    renderPreview();
+                    updateNav();
+                } else {
+                    updateSummary();
+                }
+            });
+        });
+    }
+
+    function setupSolutionsPerPage() {
+        document.querySelectorAll('.sol-pp-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.sol-pp-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.solutionsMultiplier = parseInt(btn.dataset.solPp, 10);
+                
+                if (state.puzzles.length > 0) {
+                    const total = getTotalPages();
+                    if (state.currentPage >= total) {
+                        state.currentPage = total - 1;
+                    }
+                    renderPreview();
+                    updateNav();
+                } else {
+                    updateSummary();
+                }
             });
         });
     }
@@ -189,7 +221,7 @@
     function handleDownload() {
         if (state.puzzles.length === 0) return;
         try {
-            window.SudokuPDF.export(state.puzzles, state.difficulty, state.puzzlesPerPage);
+            window.SudokuPDF.export(state.puzzles, state.difficulty, state.puzzlesPerPage, state.solutionsMultiplier);
         } catch (err) {
             console.error(err);
         }
@@ -239,10 +271,12 @@
 
         const isSolution = cur >= ppc;
         const pageIdx = isSolution ? cur - ppc : cur;
-        const currentPerPage = isSolution ? (state.puzzlesPerPage * 2) : state.puzzlesPerPage;
+        
+        const solutionsPerPage = state.puzzlesPerPage * state.solutionsMultiplier;
+        const currentPerPage = isSolution ? solutionsPerPage : state.puzzlesPerPage;
 
         const pageEl = document.createElement('div');
-        pageEl.className = 'preview-page layout-' + currentPerPage;
+        pageEl.className = 'preview-page layout-dynamic';
 
         const slots = [];
         for (let g = 0; g < currentPerPage; g++) {
@@ -254,6 +288,8 @@
             const label = isSolution ? 'Solution #' + (pIdx + 1) : 'Puzzle #' + (pIdx + 1);
             slots.push({ label, board, givens, slotIdx: g, isSolution });
         }
+
+        const layout = window.SudokuPDF.getLayout(currentPerPage);
 
         let slotsHTML = '';
         for (const s of slots) {
@@ -268,14 +304,27 @@
                     cellsHTML += '<div class="sudoku-cell"></div>';
                 }
             }
-            slotsHTML += '<div class="grid-slot slot-' + s.slotIdx + '">'
-                + '<div class="grid-slot-label' + (s.isSolution ? ' solution' : '') + '">' + s.label + '</div>'
-                + '<div class="sudoku-grid">' + cellsHTML + '</div>'
+
+            const pos = layout.positions[s.slotIdx];
+            const sizePercent = (layout.size / 210) * 100;
+            const leftPercent = (pos.x / 210) * 100;
+            const topPercent = (pos.y / 210) * 100;
+
+            const fontSizeCqw = (layout.size / 210) * 8.5;
+            const labelFontSizeCqw = (layout.size / 210) * 4.8;
+
+            const slotStyle = `width: ${sizePercent}cqw; height: ${sizePercent}cqw; left: ${leftPercent}cqw; top: ${topPercent}cqw;`;
+            const gridStyle = `--cell-font-size: ${fontSizeCqw}cqw;`;
+            const labelStyle = `font-size: ${labelFontSizeCqw}cqw;`;
+
+            slotsHTML += '<div class="grid-slot" style="' + slotStyle + '">'
+                + '<div class="grid-slot-label' + (s.isSolution ? ' solution' : '') + '" style="' + labelStyle + '">' + s.label + '</div>'
+                + '<div class="sudoku-grid" style="' + gridStyle + '">' + cellsHTML + '</div>'
                 + '</div>';
         }
 
         const sectionLabel = isSolution ? 'Solutions' : 'Puzzles';
-        const totalSectionPages = isSolution ? Math.ceil(N / (state.puzzlesPerPage * 2)) : ppc;
+        const totalSectionPages = isSolution ? Math.ceil(N / solutionsPerPage) : ppc;
         pageEl.innerHTML = ''
             + '<div class="page-header">'
             + '<div class="page-title">' + sectionLabel + '</div>'

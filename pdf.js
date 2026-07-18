@@ -4,7 +4,70 @@
 (function () {
     'use strict';
 
-    function exportToPDF(puzzles, difficulty, puzzlesPerPage = 4) {
+    function getLayout(n) {
+        let cols, rows, size;
+        if (n <= 1) {
+            cols = 1; rows = 1; size = 90;
+        } else if (n <= 2) {
+            cols = 1; rows = 2; size = 75;
+        } else if (n <= 4) {
+            cols = 2; rows = 2; size = 75;
+        } else if (n <= 6) {
+            cols = 2; rows = 3; size = 60;
+        } else if (n <= 8) {
+            cols = 2; rows = 4; size = 55;
+        } else if (n <= 10) {
+            cols = 2; rows = 5; size = 45;
+        } else if (n <= 12) {
+            cols = 3; rows = 4; size = 45;
+        } else if (n <= 16) {
+            cols = 4; rows = 4; size = 36;
+        } else if (n <= 20) {
+            cols = 4; rows = 5; size = 36;
+        } else {
+            cols = 4; rows = 6; size = 32;
+        }
+
+        let marginX = 20;
+        let startY = 35;
+        let endY = 275;
+
+        // Fine-tuning to match original hardcoded layouts exactly
+        if (cols === 2 && rows === 4 && size === 55) {
+            startY = 32;
+            endY = 280.5;
+        } else if (cols === 1 && rows === 2 && size === 75) {
+            startY = 40;
+            endY = 210;
+        } else if (cols === 2 && rows === 2 && size === 75) {
+            startY = 35;
+            endY = 220;
+        }
+
+        const gapX = cols > 1 ? (210 - 2 * marginX - cols * size) / (cols - 1) : 0;
+        const gapY = rows > 1 ? (endY - startY - rows * size) / (rows - 1) : 0;
+
+        const positions = [];
+        for (let r = 0; r < rows; r++) {
+            const y = startY + r * (size + gapY);
+            const startIndex = r * cols;
+            const itemsInRow = Math.min(cols, n - startIndex);
+            for (let c = 0; c < itemsInRow; c++) {
+                let x;
+                if (itemsInRow < cols) {
+                    const rowWidth = itemsInRow * size + (itemsInRow - 1) * gapX;
+                    const startX = (210 - rowWidth) / 2;
+                    x = startX + c * (size + gapX);
+                } else {
+                    x = cols > 1 ? marginX + c * (size + gapX) : (210 - size) / 2;
+                }
+                positions.push({ x, y });
+            }
+        }
+        return { size, positions };
+    }
+
+    function exportToPDF(puzzles, difficulty, puzzlesPerPage = 4, solutionsMultiplier = 5) {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({
             orientation: 'portrait',
@@ -15,69 +78,12 @@
         const N = puzzles.length;
         const totalPuzzlePages = Math.ceil(N / puzzlesPerPage);
 
-        const layouts = {
-            1: {
-                size: 90,
-                positions: [
-                    { x: 60, y: 85 }
-                ]
-            },
-            2: {
-                size: 75,
-                positions: [
-                    { x: 67.5, y: 40 },
-                    { x: 67.5, y: 135 }
-                ]
-            },
-            3: {
-                size: 75,
-                positions: [
-                    { x: 20, y: 35 },
-                    { x: 115, y: 35 },
-                    { x: 67.5, y: 145 }
-                ]
-            },
-            4: {
-                size: 75,
-                positions: [
-                    { x: 20, y: 35 },
-                    { x: 115, y: 35 },
-                    { x: 20, y: 145 },
-                    { x: 115, y: 145 }
-                ]
-            },
-            6: {
-                size: 60,
-                positions: [
-                    { x: 20, y: 35 },
-                    { x: 130, y: 35 },
-                    { x: 20, y: 110 },
-                    { x: 130, y: 110 },
-                    { x: 20, y: 185 },
-                    { x: 130, y: 185 }
-                ]
-            },
-            8: {
-                size: 55,
-                positions: [
-                    { x: 20, y: 32 },
-                    { x: 135, y: 32 },
-                    { x: 20, y: 96.5 },
-                    { x: 135, y: 96.5 },
-                    { x: 20, y: 161 },
-                    { x: 135, y: 161 },
-                    { x: 20, y: 225.5 },
-                    { x: 135, y: 225.5 }
-                ]
-            }
-        };
-
-        const solutionsPerPage = puzzlesPerPage * 2;
+        const solutionsPerPage = puzzlesPerPage * solutionsMultiplier;
         const totalSolutionPages = Math.ceil(N / solutionsPerPage);
         const totalPages = totalPuzzlePages + totalSolutionPages;
 
-        const puzzleLayout = layouts[puzzlesPerPage] || layouts[4];
-        const solutionLayout = layouts[solutionsPerPage] || layouts[8];
+        const puzzleLayout = getLayout(puzzlesPerPage);
+        const solutionLayout = getLayout(solutionsPerPage);
 
         function drawHeader(title, pageNum, totalPages) {
             // Header Title
@@ -202,7 +208,8 @@
 
     // Expose to window
     window.SudokuPDF = {
-        export: exportToPDF
+        export: exportToPDF,
+        getLayout: getLayout
     };
 
 })();
