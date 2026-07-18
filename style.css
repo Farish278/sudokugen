@@ -484,7 +484,7 @@ body {
     height: 38cqw;
 }
 .layout-2 .grid-slot.slot-0 { left: 31cqw; top: 18cqw; }
-.layout-2 .grid-slot.slot-1 { left: 31cqw; top: 62cqw; }
+.layout-2 .grid-slot.slot-1 { left: 31cqw; top: 66cqw; }
 
 .layout-3 .grid-slot {
     width: 36cqw;
@@ -522,17 +522,17 @@ body {
 }
 
 .layout-8 .grid-slot {
-    width: 24cqw;
-    height: 24cqw;
+    width: 25cqw;
+    height: 25cqw;
 }
-.layout-8 .grid-slot.slot-0 { left: 17cqw; top: 16cqw; }
-.layout-8 .grid-slot.slot-1 { left: 59cqw; top: 16cqw; }
-.layout-8 .grid-slot.slot-2 { left: 17cqw; top: 44.5cqw; }
-.layout-8 .grid-slot.slot-3 { left: 59cqw; top: 44.5cqw; }
-.layout-8 .grid-slot.slot-4 { left: 17cqw; top: 73cqw; }
-.layout-8 .grid-slot.slot-5 { left: 59cqw; top: 73cqw; }
-.layout-8 .grid-slot.slot-6 { left: 17cqw; top: 101.5cqw; }
-.layout-8 .grid-slot.slot-7 { left: 59cqw; top: 101.5cqw; }
+.layout-8 .grid-slot.slot-0 { left: 16.5cqw; top: 15cqw; }
+.layout-8 .grid-slot.slot-1 { left: 58.5cqw; top: 15cqw; }
+.layout-8 .grid-slot.slot-2 { left: 16.5cqw; top: 46cqw; }
+.layout-8 .grid-slot.slot-3 { left: 58.5cqw; top: 46cqw; }
+.layout-8 .grid-slot.slot-4 { left: 16.5cqw; top: 77cqw; }
+.layout-8 .grid-slot.slot-5 { left: 58.5cqw; top: 77cqw; }
+.layout-8 .grid-slot.slot-6 { left: 16.5cqw; top: 108cqw; }
+.layout-8 .grid-slot.slot-7 { left: 58.5cqw; top: 108cqw; }
 .layout-8 .grid-slot-label {
     font-size: 1.4cqw;
     margin-bottom: 0.6cqw;
@@ -569,6 +569,8 @@ body {
     border-bottom: 0.5px solid var(--rule-strong);
     line-height: 1;
     font-variant-numeric: tabular-nums;
+    min-width: 0;
+    min-height: 0;
 }
 
 /* Thick 3×3 box borders — THE SIGNATURE (red) */
