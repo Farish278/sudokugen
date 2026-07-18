@@ -26,16 +26,19 @@
                     <button class="pill" data-diff="hard">Hard</button>
                 </div>
 
-                <div class="control-group">
-                    <label class="control-label">Puzzles</label>
+                <div class="control-group qty-control">
+                    <div class="qty-mode-group">
+                        <button class="qty-mode active" data-mode="puzzles" aria-label="Count by puzzles">Puzzles</button>
+                        <button class="qty-mode" data-mode="pages" aria-label="Count by pages">Pages</button>
+                    </div>
                     <div class="stepper">
-                        <button class="step-btn" id="puzzles-dec" aria-label="Decrease puzzles">−</button>
-                        <span class="step-value" id="puzzles-value">4</span>
-                        <button class="step-btn" id="puzzles-inc" aria-label="Increase puzzles">+</button>
+                        <button class="step-btn" id="puzzles-dec" aria-label="Decrease value">−</button>
+                        <input type="number" class="step-value" id="puzzles-value" value="4" min="1">
+                        <button class="step-btn" id="puzzles-inc" aria-label="Increase value">+</button>
                     </div>
                 </div>
 
-                <div class="control-group">
+                <div class="control-group pp-control">
                     <label class="control-label">Per page</label>
                     <div class="per-page-group">
                         <button class="pp-btn" data-pp="1">1</button>

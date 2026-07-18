@@ -3,6 +3,7 @@
 
     const state = {
         difficulty: 'easy',
+        quantityMode: 'puzzles',
         totalPuzzles: 4,
         puzzlesPerPage: 4,
         puzzles: [],
@@ -11,8 +12,10 @@
     };
 
     function getTotalPages() {
-        const pp = Math.ceil(state.totalPuzzles / state.puzzlesPerPage);
-        return pp * 2;
+        const puzzlePages = Math.ceil(state.totalPuzzles / state.puzzlesPerPage);
+        const solutionsPerPage = state.puzzlesPerPage * 2;
+        const solutionPages = Math.ceil(state.totalPuzzles / solutionsPerPage);
+        return puzzlePages + solutionPages;
     }
 
     function getPuzzlePageCount() {
@@ -24,6 +27,7 @@
     const puzzlesDecBtn = $('puzzles-dec');
     const puzzlesIncBtn = $('puzzles-inc');
     const puzzlesValue = $('puzzles-value');
+    const quantityModeGroup = document.querySelector('.qty-mode-group');
     const pageCountInfo = $('page-count-info');
     const puzzleCountInfo = $('puzzle-count-info');
     const generateBtn = $('generate-btn');
@@ -39,6 +43,7 @@
 
     function init() {
         setupDifficulty();
+        setupQuantityMode();
         setupPuzzlesStepper();
         setupPerPage();
         updateSummary();
@@ -60,25 +65,76 @@
         });
     }
 
+    function setupQuantityMode() {
+        quantityModeGroup.addEventListener('click', (e) => {
+            const btn = e.target.closest('.qty-mode');
+            if (!btn) return;
+            if (btn.classList.contains('active')) return;
+            quantityModeGroup.querySelectorAll('.qty-mode').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.quantityMode = btn.dataset.mode;
+            if (state.quantityMode === 'pages') {
+                let pages = Math.ceil(state.totalPuzzles / state.puzzlesPerPage);
+                pages = Math.max(1, pages);
+                state.totalPuzzles = pages * state.puzzlesPerPage;
+            }
+            updateSummary();
+        });
+    }
+
     function setupPuzzlesStepper() {
         puzzlesDecBtn.addEventListener('click', () => adjustPuzzles(-1));
         puzzlesIncBtn.addEventListener('click', () => adjustPuzzles(1));
+
+        puzzlesValue.addEventListener('change', handleManualInput);
+        puzzlesValue.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                puzzlesValue.blur();
+            }
+        });
+    }
+
+    function handleManualInput() {
+        let val = parseInt(puzzlesValue.value, 10);
+        if (isNaN(val) || val < 1) {
+            val = 1;
+        }
+        if (state.quantityMode === 'pages') {
+            state.totalPuzzles = val * state.puzzlesPerPage;
+        } else {
+            state.totalPuzzles = val;
+        }
+        updateSummary();
     }
 
     function adjustPuzzles(delta) {
-        let val = state.totalPuzzles + delta;
-        val = Math.max(1, Math.min(16, val));
-        state.totalPuzzles = val;
-        puzzlesValue.textContent = val;
+        if (state.quantityMode === 'pages') {
+            const currentPages = Math.ceil(state.totalPuzzles / state.puzzlesPerPage);
+            let val = currentPages + delta;
+            val = Math.max(1, val);
+            state.totalPuzzles = val * state.puzzlesPerPage;
+        } else {
+            let val = state.totalPuzzles + delta;
+            val = Math.max(1, val);
+            state.totalPuzzles = val;
+        }
         updateSummary();
     }
 
     function setupPerPage() {
         document.querySelectorAll('.pp-btn').forEach(btn => {
             btn.addEventListener('click', () => {
+                const oldPp = state.puzzlesPerPage;
                 document.querySelectorAll('.pp-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 state.puzzlesPerPage = parseInt(btn.dataset.pp, 10);
+                
+                if (state.quantityMode === 'pages') {
+                    let pages = Math.ceil(state.totalPuzzles / oldPp);
+                    pages = Math.max(1, pages);
+                    state.totalPuzzles = pages * state.puzzlesPerPage;
+                }
+                
                 updateSummary();
             });
         });
@@ -92,6 +148,12 @@
         document.getElementById('page-label').textContent = pageText;
         document.getElementById('puzzle-label').textContent = puzText;
         puzzleCountInfo.textContent = state.totalPuzzles;
+
+        if (state.quantityMode === 'pages') {
+            puzzlesValue.value = ppc;
+        } else {
+            puzzlesValue.value = state.totalPuzzles;
+        }
     }
 
     function handleGenerate() {
@@ -177,13 +239,14 @@
 
         const isSolution = cur >= ppc;
         const pageIdx = isSolution ? cur - ppc : cur;
+        const currentPerPage = isSolution ? (state.puzzlesPerPage * 2) : state.puzzlesPerPage;
 
         const pageEl = document.createElement('div');
-        pageEl.className = 'preview-page layout-' + state.puzzlesPerPage;
+        pageEl.className = 'preview-page layout-' + currentPerPage;
 
         const slots = [];
-        for (let g = 0; g < state.puzzlesPerPage; g++) {
-            const pIdx = pageIdx * state.puzzlesPerPage + g;
+        for (let g = 0; g < currentPerPage; g++) {
+            const pIdx = pageIdx * currentPerPage + g;
             if (pIdx >= N) break;
             const puzzle = state.puzzles[pIdx];
             const board = isSolution ? puzzle.solution : puzzle.puzzle;
@@ -212,10 +275,11 @@
         }
 
         const sectionLabel = isSolution ? 'Solutions' : 'Puzzles';
+        const totalSectionPages = isSolution ? Math.ceil(N / (state.puzzlesPerPage * 2)) : ppc;
         pageEl.innerHTML = ''
             + '<div class="page-header">'
             + '<div class="page-title">' + sectionLabel + '</div>'
-            + '<div class="page-subtitle">' + diffText + ' · Page ' + (pageIdx + 1) + ' of ' + ppc + '</div>'
+            + '<div class="page-subtitle">' + diffText + ' · Page ' + (pageIdx + 1) + ' of ' + totalSectionPages + '</div>'
             + '</div>'
             + slotsHTML
             + '<div class="page-footer">'
@@ -226,5 +290,14 @@
     }
 
     init();
+
+    if (typeof window !== 'undefined' && window.__TEST_HOOK__) {
+        window.__TEST_HOOK__({
+            state,
+            getTotalPages,
+            getPuzzlePageCount,
+            renderPreview
+        });
+    }
 
 })();

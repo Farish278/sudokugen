@@ -140,6 +140,15 @@ body {
     gap: 6px;
 }
 
+.qty-control {
+    display: inline-flex;
+    align-items: center;
+    background: var(--paper);
+    border-radius: 6px;
+    padding: 2px;
+    gap: 0;
+}
+
 .control-label {
     font-size: 0.72rem;
     font-weight: 500;
@@ -148,51 +157,108 @@ body {
     letter-spacing: 0.04em;
 }
 
+/* Quantity mode toggle — recessed track, mechanical-switch feel */
+
+.qty-mode-group {
+    display: flex;
+    gap: 1px;
+}
+
+.qty-mode {
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 500;
+    height: 26px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--pencil);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qty-mode:hover {
+    color: var(--ink);
+}
+
+.qty-mode.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
 .stepper {
     display: flex;
     align-items: center;
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-    overflow: hidden;
-    background: var(--surface);
+    border: none;
+    border-left: 1px solid var(--rule-strong);
+    background: transparent;
+    padding-left: 4px;
+    margin-left: 4px;
 }
 
 .step-btn {
     font-family: var(--font-ui);
     font-size: 0.85rem;
-    line-height: 1;
-    width: 26px;
-    height: 28px;
+    width: 24px;
+    height: 26px;
     border: none;
+    border-radius: 4px;
     background: transparent;
     color: var(--pencil);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: color 0.12s;
+    transition: all 0.12s;
 }
 
-.step-btn:hover { color: var(--ink); background: var(--paper); }
+.step-btn:hover {
+    color: var(--ink);
+    background: rgba(0, 0, 0, 0.04);
+}
 
 .step-value {
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    min-width: 28px;
+    width: 40px;
+    height: 26px;
     text-align: center;
+    background: var(--surface);
     color: var(--ink);
+    border: none;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     font-variant-numeric: tabular-nums;
-    line-height: 28px;
+    outline: none;
+    -moz-appearance: textfield;
+}
+
+.step-value::-webkit-outer-spin-button,
+.step-value::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
 /* Per-page selector */
 
+.pp-control .control-label {
+    margin-right: 2px;
+}
+
 .per-page-group {
     display: flex;
-    border: 1px solid var(--rule);
+    background: var(--paper);
     border-radius: 6px;
-    overflow: hidden;
-    background: var(--surface);
+    padding: 2px;
+    gap: 1px;
 }
 
 .pp-btn {
@@ -201,6 +267,7 @@ body {
     font-weight: 500;
     padding: 5px 10px;
     border: none;
+    border-radius: 5px;
     background: transparent;
     color: var(--pencil);
     cursor: pointer;
@@ -209,9 +276,8 @@ body {
     min-width: 30px;
 }
 
-.pp-btn:not(:last-child) { border-right: 1px solid var(--rule); }
 .pp-btn:hover { color: var(--ink); }
-.pp-btn.active { background: var(--marker); color: #fff; }
+.pp-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 
 /* Summary */
 
@@ -437,6 +503,45 @@ body {
 .layout-4 .grid-slot.slot-2 { left: 9cqw; top: 66cqw; }
 .layout-4 .grid-slot.slot-3 { left: 55cqw; top: 66cqw; }
 
+.layout-6 .grid-slot {
+    width: 28cqw;
+    height: 28cqw;
+}
+.layout-6 .grid-slot.slot-0 { left: 15cqw; top: 16cqw; }
+.layout-6 .grid-slot.slot-1 { left: 57cqw; top: 16cqw; }
+.layout-6 .grid-slot.slot-2 { left: 15cqw; top: 54cqw; }
+.layout-6 .grid-slot.slot-3 { left: 57cqw; top: 54cqw; }
+.layout-6 .grid-slot.slot-4 { left: 15cqw; top: 92cqw; }
+.layout-6 .grid-slot.slot-5 { left: 57cqw; top: 92cqw; }
+.layout-6 .grid-slot-label {
+    font-size: 1.6cqw;
+    margin-bottom: 0.7cqw;
+}
+.layout-6 .sudoku-cell {
+    font-size: 2.4cqw;
+}
+
+.layout-8 .grid-slot {
+    width: 24cqw;
+    height: 24cqw;
+}
+.layout-8 .grid-slot.slot-0 { left: 17cqw; top: 16cqw; }
+.layout-8 .grid-slot.slot-1 { left: 59cqw; top: 16cqw; }
+.layout-8 .grid-slot.slot-2 { left: 17cqw; top: 44.5cqw; }
+.layout-8 .grid-slot.slot-3 { left: 59cqw; top: 44.5cqw; }
+.layout-8 .grid-slot.slot-4 { left: 17cqw; top: 73cqw; }
+.layout-8 .grid-slot.slot-5 { left: 59cqw; top: 73cqw; }
+.layout-8 .grid-slot.slot-6 { left: 17cqw; top: 101.5cqw; }
+.layout-8 .grid-slot.slot-7 { left: 59cqw; top: 101.5cqw; }
+.layout-8 .grid-slot-label {
+    font-size: 1.4cqw;
+    margin-bottom: 0.6cqw;
+}
+.layout-8 .sudoku-cell {
+    font-size: 2.1cqw;
+}
+
+
 /* Sudoku grid */
 
 .sudoku-grid {
@@ -612,6 +717,7 @@ body {
     .toolbar { padding: 0 16px; }
     .toolbar-primary { flex-wrap: wrap; padding: 8px 0; gap: 8px; }
     .toolbar-actions { margin-left: 0; width: 100%; gap: 8px; }
+    .qty-control { margin-left: 0; }
     .summary { width: auto; }
     .preview-stage { padding: 20px 16px; }
 }
@@ -636,9 +742,10 @@ body {
     .difficulty-group { padding: 2px; }
     .pill { font-size: 0.72rem; padding: 4px 8px; }
 
+    .qty-mode { font-size: 0.66rem; height: 30px; padding: 0 8px; }
     .control-label { font-size: 0.62rem; }
     .step-btn { width: 30px; height: 30px; font-size: 0.8rem; }
-    .step-value { font-size: 0.8rem; min-width: 24px; line-height: 30px; }
+    .step-value { font-size: 0.8rem; width: 44px; height: 30px; text-align: center; }
 
     .pp-btn { font-size: 0.72rem; padding: 4px 8px; min-width: 28px; }
 
@@ -709,6 +816,7 @@ body {
 /* Small phones */
 @media (max-width: 380px) {
     .pill { font-size: 0.68rem; padding: 3px 6px; }
+    .qty-mode { font-size: 0.6rem; padding: 3px 5px; }
     .control-label { font-size: 0.58rem; }
     .btn { font-size: 0.72rem; padding: 6px 10px; min-height: 32px; }
     .preview-stage { padding: 8px 4px; }
@@ -726,8 +834,9 @@ body {
     .brand-name { font-size: 0.78rem; }
 
     .pill { font-size: 0.68rem; padding: 3px 8px; }
+    .qty-mode { font-size: 0.64rem; height: 26px; padding: 0 6px; }
     .step-btn { width: 26px; height: 26px; font-size: 0.75rem; }
-    .step-value { font-size: 0.75rem; min-width: 20px; line-height: 26px; }
+    .step-value { font-size: 0.75rem; width: 36px; height: 26px; text-align: center; }
     .pp-btn { font-size: 0.68rem; padding: 3px 6px; min-width: 24px; }
     .btn { font-size: 0.72rem; padding: 5px 10px; min-height: 30px; }
     .summary { font-size: 0.68rem; }

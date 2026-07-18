@@ -45,12 +45,39 @@
                     { x: 20, y: 145 },
                     { x: 115, y: 145 }
                 ]
+            },
+            6: {
+                size: 60,
+                positions: [
+                    { x: 20, y: 35 },
+                    { x: 130, y: 35 },
+                    { x: 20, y: 110 },
+                    { x: 130, y: 110 },
+                    { x: 20, y: 185 },
+                    { x: 130, y: 185 }
+                ]
+            },
+            8: {
+                size: 55,
+                positions: [
+                    { x: 20, y: 32 },
+                    { x: 135, y: 32 },
+                    { x: 20, y: 94 },
+                    { x: 135, y: 94 },
+                    { x: 20, y: 156 },
+                    { x: 135, y: 156 },
+                    { x: 20, y: 218 },
+                    { x: 135, y: 218 }
+                ]
             }
         };
 
-        const currentLayout = layouts[puzzlesPerPage] || layouts[4];
-        const gridPositions = currentLayout.positions;
-        const gridHeight = currentLayout.size;
+        const solutionsPerPage = puzzlesPerPage * 2;
+        const totalSolutionPages = Math.ceil(N / solutionsPerPage);
+        const totalPages = totalPuzzlePages + totalSolutionPages;
+
+        const puzzleLayout = layouts[puzzlesPerPage] || layouts[4];
+        const solutionLayout = layouts[solutionsPerPage] || layouts[8];
 
         function drawHeader(title, pageNum, totalPages) {
             // Header Title
@@ -90,7 +117,7 @@
             }
 
             // Draw numbers
-            const fontSize = size > 80 ? 17 : 14;
+            const fontSize = size > 80 ? 17 : (size > 60 ? 14 : 11);
 
             for (let r = 0; r < 9; r++) {
                 for (let c = 0; c < 9; c++) {
@@ -117,8 +144,6 @@
             }
         }
 
-        const totalPages = totalPuzzlePages * 2; // Puzzle pages + Solution pages
-
         // 1. Generate Puzzle Pages
         for (let pageIdx = 0; pageIdx < totalPuzzlePages; pageIdx++) {
             if (pageIdx > 0) {
@@ -127,12 +152,13 @@
             const pageNum = pageIdx + 1;
             drawHeader("Sudoku Puzzles", pageNum, totalPages);
 
-            // Draw up to 4 puzzles on this page
+            // Draw up to puzzlesPerPage puzzles on this page
             for (let gridIdx = 0; gridIdx < puzzlesPerPage; gridIdx++) {
                 const puzzleIdx = pageIdx * puzzlesPerPage + gridIdx;
                 if (puzzleIdx >= N) break;
 
-                const pos = gridPositions[gridIdx];
+                const pos = puzzleLayout.positions[gridIdx];
+                const gridHeight = puzzleLayout.size;
 
                 // Draw Puzzle Label
                 doc.setFont("Helvetica", "bold");
@@ -146,17 +172,18 @@
         }
 
         // 2. Generate Solution Pages
-        for (let pageIdx = 0; pageIdx < totalPuzzlePages; pageIdx++) {
+        for (let pageIdx = 0; pageIdx < totalSolutionPages; pageIdx++) {
             doc.addPage();
             const pageNum = totalPuzzlePages + pageIdx + 1;
             drawHeader("Sudoku Solutions", pageNum, totalPages);
 
-            // Draw up to 4 solutions on this page
-            for (let gridIdx = 0; gridIdx < puzzlesPerPage; gridIdx++) {
-                const puzzleIdx = pageIdx * puzzlesPerPage + gridIdx;
+            // Draw up to solutionsPerPage solutions on this page
+            for (let gridIdx = 0; gridIdx < solutionsPerPage; gridIdx++) {
+                const puzzleIdx = pageIdx * solutionsPerPage + gridIdx;
                 if (puzzleIdx >= N) break;
 
-                const pos = gridPositions[gridIdx];
+                const pos = solutionLayout.positions[gridIdx];
+                const gridHeight = solutionLayout.size;
 
                 // Draw Solution Label
                 doc.setFont("Helvetica", "bold");
