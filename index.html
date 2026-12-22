@@ -140,6 +140,14 @@
                 <div class="anim-stage" id="guide-anim-stage" data-mode="duplex" data-step="0" aria-live="polite">
                     <div class="anim-badge" id="guide-anim-badge"></div>
 
+                    <button class="cinema-egg-btn" id="cinema-egg-btn" type="button" aria-label="Play Director's Cut 3D animation" title="Director's Cut">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="1.5" y="3" width="13" height="10" rx="1.5"/>
+                            <path d="M6.5 6.2 10.5 8l-4 1.8V6.2Z" fill="currentColor" stroke="none"/>
+                        </svg>
+                        <span class="cinema-egg-label">Cut</span>
+                    </button>
+
                     <div class="anim-viewport" id="guide-anim-viewport">
                         <!-- Rendered dynamically per step for crisp, reliable 3D animations -->
                     </div>
@@ -157,9 +165,74 @@
         </div>
     </div>
 
+    <div class="cinema-modal" id="cinema-modal" hidden role="dialog" aria-modal="true" aria-label="A5 Booklet Director's Cut">
+        <div class="cinema-canvas-host" id="cinema-canvas-host"></div>
+
+        <div class="cinema-grain" aria-hidden="true"></div>
+        <div class="cinema-vignette" aria-hidden="true"></div>
+        <div class="cinema-flare" id="cinema-flare" aria-hidden="true"></div>
+        <div class="cinema-flash" id="cinema-flash" aria-hidden="true"></div>
+        <div class="cinema-fade" id="cinema-fade" aria-hidden="true"></div>
+
+        <div class="cinema-letterbox cinema-letterbox-top">
+            <div class="cinema-topbar">
+                <div class="cinema-brand">
+                    <span class="cinema-rec-dot" aria-hidden="true"></span>
+                    <span>DIRECTOR'S CUT</span>
+                    <span class="cinema-sep">·</span>
+                    <span class="cinema-act-label" id="cinema-act-label">PROLOGUE</span>
+                </div>
+
+                <div class="cinema-modes" role="tablist" aria-label="Director's Cut printing method">
+                    <button class="cinema-mode-btn active" type="button" data-cinema-mode="duplex">Duplex</button>
+                    <button class="cinema-mode-btn" type="button" data-cinema-mode="manual">Manual</button>
+                </div>
+
+                <button class="cinema-close-btn" id="cinema-close-btn" type="button" aria-label="Exit Director's Cut">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 4l8 8M12 4l-8 8"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="cinema-title-card" id="cinema-title-card" aria-live="polite">
+            <div class="cinema-title-kicker" id="cinema-title-kicker">SUDOKUGEN PICTURES PRESENTS</div>
+            <div class="cinema-title-main" id="cinema-title-main">THE A5 BOOKLET</div>
+            <div class="cinema-title-sub" id="cinema-title-sub">A SHORT-EDGE TRILOGY</div>
+        </div>
+
+        <div class="cinema-caption-box" id="cinema-caption-box">
+            <div class="cinema-caption-title" id="cinema-caption-title"></div>
+            <div class="cinema-caption-desc" id="cinema-caption-desc"></div>
+        </div>
+
+        <div class="cinema-letterbox cinema-letterbox-bottom">
+            <div class="cinema-controls">
+                <button class="cinema-ctrl-btn" id="cinema-play-btn" type="button" aria-label="Pause" title="Play / Pause (Space)"></button>
+                <button class="cinema-ctrl-btn" id="cinema-replay-btn" type="button" aria-label="Replay" title="Replay">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3.2 7.5A4.8 4.8 0 1 1 4.6 11"/>
+                        <path d="M2.5 4.4v3.3h3.3"/>
+                    </svg>
+                </button>
+
+                <div class="cinema-scrub-wrap">
+                    <input class="cinema-scrub" id="cinema-scrub" type="range" min="0" max="100" step="0.1" value="0" aria-label="Timeline scrubber">
+                    <div class="cinema-act-ticks" id="cinema-act-ticks"></div>
+                </div>
+
+                <span class="cinema-time" id="cinema-time">0.0s / 26.0s</span>
+                <button class="cinema-ctrl-btn" id="cinema-mute-btn" type="button" aria-label="Mute audio" title="Mute / Unmute (M)"></button>
+            </div>
+        </div>
+    </div>
+
     <script src="lib/jspdf.umd.min.js"></script>
+    <script src="lib/three.min.js"></script>
     <script src="solver.js"></script>
     <script src="pdf.js"></script>
+    <script src="booklet-cinema.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

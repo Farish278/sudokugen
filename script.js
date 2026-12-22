@@ -57,6 +57,7 @@
     const guidePrevBtn = $('guide-prev-btn');
     const guideNextBtn = $('guide-next-btn');
     const guidePlayBtn = $('guide-play-btn');
+    const cinemaEggBtn = $('cinema-egg-btn');
     const generateBtn = $('generate-btn');
     const downloadBtn = $('download-btn');
     const previewStage = $('preview-stage');
@@ -798,9 +799,28 @@
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && !bookletHelpModal.hidden) {
+                if (window.BookletCinema && window.BookletCinema.isOpen()) return;
                 closeBookletHelp();
             }
         });
+
+        if (cinemaEggBtn) {
+            cinemaEggBtn.addEventListener('click', () => {
+                if (!window.BookletCinema) return;
+                const wasPlaying = guideState.isPlaying;
+                clearGuideTimer();
+                guideState.isPlaying = false;
+                updatePlayButton();
+                window.BookletCinema.open(guideState.mode, state.puzzles, () => {
+                    if (!bookletHelpModal.hidden && wasPlaying) {
+                        guideState.isPlaying = true;
+                        updatePlayButton();
+                        scheduleNextGuideStep();
+                    }
+                    cinemaEggBtn.focus();
+                });
+            });
+        }
 
         document.querySelectorAll('.guide-tab[data-guide-mode]').forEach(tab => {
             tab.addEventListener('click', () => {

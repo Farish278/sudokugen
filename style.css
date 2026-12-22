@@ -1538,7 +1538,7 @@ body {
     width: 0;
     border-left: 1.5px dashed var(--marker);
     transform: translateX(-50%);
-    opacity: 0.55;
+    opacity: 0.72;
     pointer-events: none;
 }
 
@@ -1896,6 +1896,491 @@ body {
     }
 }
 
+/* === EASTER EGG TRIGGER BUTTON === */
+
+.cinema-egg-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 7px 0 5px;
+    border: 1px solid rgba(27, 28, 32, 0.12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.65);
+    color: var(--pencil);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    opacity: 0.72;
+    transition: opacity 0.18s ease, color 0.18s ease, border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    backdrop-filter: blur(4px);
+}
+
+.cinema-egg-btn svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+}
+
+.cinema-egg-btn:hover,
+.cinema-egg-btn:focus-visible {
+    opacity: 1;
+    color: #fff;
+    background: #14151B;
+    border-color: var(--marker);
+    transform: scale(1.04);
+}
+
+.cinema-egg-btn:active {
+    transform: scale(0.96);
+}
+
+/* === FULL-VIEWPORT CINEMA THEATER (DIRECTOR'S CUT) === */
+
+.cinema-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: #07080B;
+    color: #F4F4F7;
+    overflow: hidden;
+    font-family: var(--font-ui);
+    animation: cinemaOpen 0.35s ease;
+}
+
+.cinema-modal[hidden] {
+    display: none;
+}
+
+@keyframes cinemaOpen {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.cinema-canvas-host {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    touch-action: none;
+}
+
+.cinema-canvas-host:active {
+    cursor: grabbing;
+}
+
+.cinema-canvas-host canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* 35mm film grain overlay */
+.cinema-grain {
+    position: absolute;
+    inset: -20px;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.055;
+    background-image:
+        repeating-radial-gradient(circle at 17% 32%, rgba(255,255,255,0.6) 0, rgba(255,255,255,0) 1.5px),
+        repeating-radial-gradient(circle at 82% 68%, rgba(255,255,255,0.45) 0, rgba(255,255,255,0) 1.5px);
+    background-size: 9px 9px, 13px 13px;
+    animation: grainShift 0.18s steps(2) infinite;
+}
+
+@keyframes grainShift {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(3px, -2px); }
+    100% { transform: translate(-2px, 3px); }
+}
+
+.cinema-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 48%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+/* Horizontal anamorphic lens flare streak */
+.cinema-flare {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 3px;
+    transform: translateY(-50%);
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(122, 168, 255, 0.0) 18%,
+        rgba(122, 168, 255, 0.55) 42%,
+        rgba(255, 240, 224, 0.95) 50%,
+        rgba(209, 70, 58, 0.65) 58%,
+        rgba(209, 70, 58, 0.0) 82%,
+        transparent 100%);
+    box-shadow: 0 0 28px 6px rgba(130, 175, 255, 0.35);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 4;
+    transition: opacity 0.08s linear;
+}
+
+.cinema-flash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 46% 52%, rgba(255, 238, 215, 0.95), rgba(209, 70, 58, 0.35) 38%, rgba(0, 0, 0, 0) 70%);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 5;
+}
+
+.cinema-fade {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 6;
+}
+
+/* 2.39:1 Letterbox bars */
+.cinema-letterbox {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: clamp(50px, 9.5vh, 84px);
+    background: #040406;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+}
+
+.cinema-letterbox-top {
+    top: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.cinema-letterbox-bottom {
+    bottom: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.cinema-topbar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.cinema-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.88);
+    white-space: nowrap;
+}
+
+.cinema-rec-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--marker);
+    box-shadow: 0 0 8px var(--marker);
+    animation: ledPulse 1.4s ease-in-out infinite;
+}
+
+.cinema-sep {
+    color: rgba(255, 255, 255, 0.25);
+}
+
+.cinema-act-label {
+    color: #FF8275;
+}
+
+.cinema-modes {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+}
+
+.cinema-mode-btn {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.6);
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.cinema-mode-btn:hover {
+    color: #fff;
+}
+
+.cinema-mode-btn.active {
+    background: var(--marker);
+    color: #fff;
+}
+
+.cinema-close-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+
+.cinema-close-btn svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+}
+
+.cinema-close-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #fff;
+}
+
+/* Studio Sting Title Card */
+.cinema-title-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 8;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    width: 94%;
+    max-width: 1040px;
+    padding: 32px 36px;
+    background: radial-gradient(ellipse at center, rgba(6, 7, 10, 0.78) 0%, rgba(6, 7, 10, 0.0) 70%);
+}
+
+.cinema-title-kicker {
+    font-family: var(--font-mono);
+    font-size: clamp(0.66rem, 1.2vw, 0.82rem);
+    letter-spacing: 0.38em;
+    color: rgba(255, 255, 255, 0.78);
+    margin-bottom: 12px;
+}
+
+.cinema-title-main {
+    font-size: clamp(1.85rem, 4.9vw, 4.1rem);
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    line-height: 1.05;
+    color: #FFFFFF;
+    white-space: nowrap;
+    text-shadow: 0 8px 36px rgba(0, 0, 0, 0.9), 0 0 2px rgba(255, 255, 255, 0.45);
+}
+
+.cinema-title-sub {
+    margin-top: 14px;
+    font-family: var(--font-mono);
+    font-size: clamp(0.7rem, 1.25vw, 0.9rem);
+    letter-spacing: 0.3em;
+    color: #FF786B;
+}
+
+/* Subtle bottom-center movie subtitle card */
+.cinema-caption-box {
+    position: absolute;
+    left: 50%;
+    bottom: calc(clamp(50px, 9.5vh, 84px) + 12px);
+    transform: translate(-50%, 8px);
+    z-index: 8;
+    text-align: center;
+    pointer-events: none;
+    max-width: 600px;
+    width: calc(100% - 40px);
+    padding: 7px 16px;
+    border-radius: 8px;
+    background: rgba(6, 7, 10, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.cinema-caption-box.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.cinema-caption-title {
+    font-size: clamp(0.86rem, 1.5vw, 1.02rem);
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: 0.01em;
+}
+
+.cinema-caption-desc {
+    margin-top: 2px;
+    font-size: clamp(0.72rem, 1.1vw, 0.82rem);
+    color: rgba(255, 255, 255, 0.72);
+    line-height: 1.4;
+}
+
+/* Bottom playback bar */
+.cinema-controls {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cinema-ctrl-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    line-height: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.12s ease;
+}
+
+.cinema-ctrl-btn svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+}
+
+.cinema-ctrl-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.38);
+}
+
+.cinema-scrub-wrap {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 22px;
+}
+
+.cinema-scrub {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+}
+
+.cinema-scrub::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.cinema-scrub::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -4.5px;
+    border-radius: 50%;
+    background: var(--marker);
+    border: 2px solid #fff;
+    box-shadow: 0 0 8px rgba(209, 70, 58, 0.8);
+}
+
+.cinema-scrub::-moz-range-track {
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.cinema-scrub::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--marker);
+    border: 2px solid #fff;
+}
+
+.cinema-act-ticks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.cinema-act-tick {
+    position: absolute;
+    top: 50%;
+    width: 6px;
+    height: 10px;
+    margin-left: -3px;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.65);
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background 0.15s, height 0.15s;
+}
+
+.cinema-act-tick:hover {
+    background: #FF6E60;
+    height: 14px;
+}
+
+.cinema-time {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.65);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    min-width: 78px;
+    text-align: right;
+}
+
+@media (max-width: 600px) {
+    .cinema-letterbox { padding: 0 12px; }
+    .cinema-brand { font-size: 0.62rem; letter-spacing: 0.08em; }
+    .cinema-act-label, .cinema-sep { display: none; }
+    .cinema-time { display: none; }
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
     .preview-page { animation: none !important; }
@@ -1903,4 +2388,6 @@ body {
     .booklet-help-btn { animation: none !important; }
     .modal-backdrop, .modal-dialog { animation: none !important; }
     .anim-stage *, .fold-booklet, .fold-half-left { animation: none !important; }
+    .cinema-grain { animation: none !important; }
+    .cinema-rec-dot { animation: none !important; }
 }
