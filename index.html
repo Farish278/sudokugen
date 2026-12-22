@@ -19,7 +19,9 @@
                 <span class="brand-name">sudokugen</span>
             </div>
 
-            <div class="toolbar-actions">
+            <span class="toolbar-divider" aria-hidden="true"></span>
+
+            <div class="toolbar-core">
                 <div class="difficulty-group">
                     <button class="pill active" data-diff="easy">Easy</button>
                     <button class="pill" data-diff="medium">Medium</button>
@@ -37,33 +39,52 @@
                         <button class="step-btn" id="puzzles-inc" aria-label="Increase value">+</button>
                     </div>
                 </div>
+            </div>
 
-                <div class="control-group pp-control">
-                    <label class="control-label">Per page</label>
-                    <div class="per-page-group">
-                        <button class="pp-btn" data-pp="1">1</button>
-                        <button class="pp-btn" data-pp="2">2</button>
-                        <button class="pp-btn active" data-pp="4">4</button>
-                    </div>
-                </div>
-
-                <div class="control-group sol-pp-control">
-                    <label class="control-label">Sol/page</label>
-                    <div class="sol-per-page-group">
-                        <button class="sol-pp-btn" data-sol-pp="2">×2</button>
-                        <button class="sol-pp-btn" data-sol-pp="4">×4</button>
-                        <button class="sol-pp-btn active" data-sol-pp="5">×5</button>
-                        <button class="sol-pp-btn" data-sol-pp="6">×6</button>
-                    </div>
-                </div>
-
+            <div class="toolbar-cta">
                 <div class="summary">
                     <span id="page-count-info">1</span> <span id="page-label">page</span><span class="summary-sep">·</span>
-                    <span id="puzzle-count-info">4</span> <span id="puzzle-label">puzzles</span>
+                    <span id="puzzle-count-info">4</span> <span id="puzzle-label">puzzles</span><span id="booklet-sheet-info" hidden><span class="summary-sep">·</span><span id="sheet-count-info">1</span> <span id="sheet-label">A4 sheet</span></span>
                 </div>
 
-                <button class="btn btn-primary" id="generate-btn">Generate</button>
-                <button class="btn btn-secondary" id="download-btn" disabled>Save PDF</button>
+                <div class="cta-buttons">
+                    <button class="btn btn-primary" id="generate-btn">Generate</button>
+                    <button class="btn btn-secondary" id="download-btn" disabled>Save PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="toolbar-secondary">
+            <div class="control-group format-control">
+                <label class="control-label">Paper</label>
+                <div class="format-group">
+                    <button class="format-btn active" data-format="a4" title="A4 portrait single pages">A4</button>
+                    <button class="format-btn" data-format="a5" title="A5 portrait single pages">A5</button>
+                    <button class="format-btn" data-format="a5-booklet" title="A5 booklet on A4 landscape (split in center)">A5 Booklet</button>
+                </div>
+            </div>
+
+            <span class="toolbar-divider" aria-hidden="true"></span>
+
+            <div class="control-group pp-control">
+                <label class="control-label">Per page</label>
+                <div class="per-page-group">
+                    <button class="pp-btn" data-pp="1">1</button>
+                    <button class="pp-btn" data-pp="2">2</button>
+                    <button class="pp-btn active" data-pp="4">4</button>
+                </div>
+            </div>
+
+            <span class="toolbar-divider" aria-hidden="true"></span>
+
+            <div class="control-group sol-pp-control">
+                <label class="control-label">Solutions</label>
+                <div class="sol-per-page-group">
+                    <button class="sol-pp-btn" data-sol-pp="2">×2</button>
+                    <button class="sol-pp-btn" data-sol-pp="4">×4</button>
+                    <button class="sol-pp-btn active" data-sol-pp="5">×5</button>
+                    <button class="sol-pp-btn" data-sol-pp="6">×6</button>
+                </div>
             </div>
         </div>
     </header>
@@ -81,6 +102,7 @@
             <button class="nav-btn" id="nav-prev" aria-label="Previous page">←</button>
             <div class="nav-dots" id="nav-dots"></div>
             <button class="nav-btn" id="nav-next" aria-label="Next page">→</button>
+            <span class="booklet-sheet-label" id="booklet-sheet-label" hidden></span>
         </div>
 
         <div class="generating-overlay" id="gen-overlay" hidden>

@@ -51,17 +51,36 @@ body {
     flex-shrink: 0;
     background: var(--surface);
     border-bottom: 1px solid var(--rule);
-    padding: 0 24px;
-    min-height: 56px;
     display: flex;
-    align-items: center;
+    flex-direction: column;
 }
 
 .toolbar-primary {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     width: 100%;
+    padding: 0 24px;
+    min-height: 52px;
+}
+
+.toolbar-secondary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 6px 24px;
+    min-height: 40px;
+    background: #F6F6F8;
+    border-top: 1px solid var(--rule);
+    flex-wrap: wrap;
+}
+
+.toolbar-divider {
+    width: 1px;
+    height: 18px;
+    background: var(--rule);
+    flex-shrink: 0;
 }
 
 .brand {
@@ -86,12 +105,26 @@ body {
     white-space: nowrap;
 }
 
-.toolbar-actions {
+.toolbar-core {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     flex-wrap: wrap;
+}
+
+.toolbar-cta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
     margin-left: auto;
+    flex-shrink: 0;
+}
+
+.cta-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
 }
 
 /* Difficulty pills */
@@ -108,7 +141,8 @@ body {
     font-family: var(--font-ui);
     font-size: 0.78rem;
     font-weight: 500;
-    padding: 5px 12px;
+    height: 26px;
+    padding: 0 12px;
     border: none;
     border-radius: 5px;
     background: transparent;
@@ -116,6 +150,9 @@ body {
     cursor: pointer;
     transition: all 0.15s ease;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .pill:hover {
@@ -247,13 +284,13 @@ body {
     margin: 0;
 }
 
-/* Per-page & Solutions per-page selector */
+/* Per-page, Solutions per-page & Format selector */
 
-.pp-control .control-label, .sol-pp-control .control-label {
+.pp-control .control-label, .sol-pp-control .control-label, .format-control .control-label {
     margin-right: 2px;
 }
 
-.per-page-group, .sol-per-page-group {
+.per-page-group, .sol-per-page-group, .format-group {
     display: flex;
     background: var(--paper);
     border-radius: 6px;
@@ -261,11 +298,12 @@ body {
     gap: 1px;
 }
 
-.pp-btn, .sol-pp-btn {
+.pp-btn, .sol-pp-btn, .format-btn {
     font-family: var(--font-ui);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 500;
-    padding: 5px 10px;
+    height: 24px;
+    padding: 0 10px;
     border: none;
     border-radius: 5px;
     background: transparent;
@@ -273,11 +311,15 @@ body {
     cursor: pointer;
     transition: all 0.12s;
     line-height: 1;
-    min-width: 30px;
+    min-width: 28px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.pp-btn:hover, .sol-pp-btn:hover { color: var(--ink); }
-.pp-btn.active, .sol-pp-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.pp-btn:hover, .sol-pp-btn:hover, .format-btn:hover { color: var(--ink); }
+.pp-btn.active, .sol-pp-btn.active, .format-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 
 /* Summary */
 
@@ -412,7 +454,7 @@ body {
 /* === PDF PAGE PREVIEW === */
 
 .preview-page {
-    width: min(540px, calc(100vw - 48px), calc((100vh - 180px) * 210 / 297));
+    width: min(540px, calc(100vw - 48px), calc((100vh - 210px) * 210 / 297));
     aspect-ratio: 210 / 297;
     background: var(--surface);
     box-shadow: 0 4px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
@@ -422,6 +464,50 @@ body {
     flex-shrink: 0;
     overflow: hidden;
     animation: pageIn 0.3s ease;
+}
+
+.preview-page.format-a5 {
+    width: min(440px, calc(100vw - 48px), calc((100vh - 210px) * 148 / 210));
+    aspect-ratio: 148 / 210;
+}
+
+.preview-page.format-a5-booklet {
+    width: min(780px, calc(100vw - 48px), calc((100vh - 210px) * 297 / 210));
+    aspect-ratio: 297 / 210;
+    display: flex;
+    container-type: normal;
+}
+
+.booklet-half {
+    flex: 1;
+    height: 100%;
+    position: relative;
+    container-type: inline-size;
+    overflow: hidden;
+}
+
+.booklet-half:first-child {
+    border-right: 1px dashed var(--rule-strong);
+}
+
+.booklet-blank {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2cqw;
+    color: var(--rule-strong);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    user-select: none;
+}
+
+.booklet-sheet-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--pencil);
+    white-space: nowrap;
 }
 
 @keyframes pageIn {
@@ -625,6 +711,10 @@ body {
     padding: 0 24px 24px;
 }
 
+.page-nav[hidden] {
+    display: none;
+}
+
 .nav-btn {
     width: 32px;
     height: 32px;
@@ -715,54 +805,55 @@ body {
 /* === RESPONSIVE === */
 
 /* Tablet / narrow desktop */
-@media (max-width: 900px) {
-    .toolbar { padding: 0 16px; }
-    .toolbar-primary { flex-wrap: wrap; padding: 8px 0; gap: 8px; }
-    .toolbar-actions { margin-left: 0; width: 100%; gap: 8px; }
-    .qty-control { margin-left: 0; }
-    .summary { width: auto; }
+@media (max-width: 960px) {
+    .toolbar-primary { flex-wrap: wrap; padding: 8px 16px; gap: 10px; min-height: auto; }
+    .toolbar-secondary { padding: 6px 16px; gap: 10px; }
+    .toolbar-primary .toolbar-divider { display: none; }
+    .toolbar-cta { margin-left: auto; }
     .preview-stage { padding: 20px 16px; }
 }
 
 /* Mobile portrait */
 @media (max-width: 600px) {
-    .toolbar { padding: 0 12px; }
-    .toolbar-primary { gap: 6px; padding: 6px 0; }
-
-    .toolbar-actions {
-        gap: 6px;
-        width: 100%;
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center;
-    }
+    .toolbar-primary { padding: 8px 12px; gap: 8px; }
+    .toolbar-secondary { padding: 6px 12px; gap: 8px; }
+    .toolbar-divider { display: none; }
+    .toolbar-core { width: 100%; gap: 8px; }
+    .toolbar-cta { width: 100%; justify-content: space-between; margin-left: 0; gap: 8px; }
 
     .brand-icon { width: 18px; height: 18px; }
     .brand-name { font-size: 0.85rem; }
 
     .difficulty-group { padding: 2px; }
-    .pill { font-size: 0.72rem; padding: 4px 8px; }
+    .pill { font-size: 0.72rem; height: 28px; padding: 0 8px; }
 
-    .qty-mode { font-size: 0.66rem; height: 30px; padding: 0 8px; }
+    .qty-mode { font-size: 0.66rem; height: 28px; padding: 0 8px; }
     .control-label { font-size: 0.62rem; }
-    .step-btn { width: 30px; height: 30px; font-size: 0.8rem; }
-    .step-value { font-size: 0.8rem; width: 44px; height: 30px; text-align: center; }
+    .step-btn { width: 28px; height: 28px; font-size: 0.8rem; }
+    .step-value { font-size: 0.8rem; width: 42px; height: 28px; text-align: center; }
 
-    .pp-btn, .sol-pp-btn { font-size: 0.72rem; padding: 4px 8px; min-width: 28px; }
+    .pp-btn, .sol-pp-btn, .format-btn { font-size: 0.72rem; height: 26px; padding: 0 8px; min-width: 26px; }
 
     .summary { font-size: 0.72rem; }
 
     .btn {
         font-size: 0.78rem;
-        padding: 8px 14px;
-        min-height: 36px;
+        padding: 6px 12px;
+        min-height: 32px;
     }
 
     .preview-stage { padding: 12px 8px; }
 
     .preview-page {
-        width: min(540px, calc(100vw - 16px), calc((100vh - 200px) * 210 / 297));
+        width: min(540px, calc(100vw - 16px), calc((100vh - 240px) * 210 / 297));
+    }
+
+    .preview-page.format-a5 {
+        width: min(440px, calc(100vw - 16px), calc((100vh - 240px) * 148 / 210));
+    }
+
+    .preview-page.format-a5-booklet {
+        width: min(780px, calc(100vw - 16px), calc((100vh - 240px) * 297 / 210));
     }
 
     .page-nav { padding: 0 12px 12px; gap: 8px; }
@@ -828,25 +919,33 @@ body {
 
 /* Landscape on mobile — short viewport, wide width */
 @media (max-height: 500px) and (orientation: landscape) {
-    .toolbar { padding: 0 16px; }
-    .toolbar-primary { padding: 4px 0; gap: 4px; }
-    .toolbar-actions { gap: 4px; }
+    .toolbar-primary { padding: 4px 16px; gap: 8px; min-height: auto; }
+    .toolbar-secondary { padding: 4px 16px; gap: 8px; min-height: auto; }
+    .toolbar-divider { display: none; }
 
     .brand-icon { width: 16px; height: 16px; }
     .brand-name { font-size: 0.78rem; }
 
-    .pill { font-size: 0.68rem; padding: 3px 8px; }
-    .qty-mode { font-size: 0.64rem; height: 26px; padding: 0 6px; }
-    .step-btn { width: 26px; height: 26px; font-size: 0.75rem; }
-    .step-value { font-size: 0.75rem; width: 36px; height: 26px; text-align: center; }
-    .pp-btn, .sol-pp-btn { font-size: 0.68rem; padding: 3px 6px; min-width: 24px; }
-    .btn { font-size: 0.72rem; padding: 5px 10px; min-height: 30px; }
+    .pill { font-size: 0.68rem; height: 24px; padding: 0 8px; }
+    .qty-mode { font-size: 0.64rem; height: 24px; padding: 0 6px; }
+    .step-btn { width: 24px; height: 24px; font-size: 0.75rem; }
+    .step-value { font-size: 0.75rem; width: 36px; height: 24px; text-align: center; }
+    .pp-btn, .sol-pp-btn, .format-btn { font-size: 0.68rem; height: 22px; padding: 0 6px; min-width: 24px; }
+    .btn { font-size: 0.72rem; padding: 4px 10px; min-height: 28px; }
     .summary { font-size: 0.68rem; }
 
     .preview-stage { padding: 8px; }
 
     .preview-page {
-        width: min(540px, calc(100vw - 24px), calc((100vh - 140px) * 210 / 297));
+        width: min(540px, calc(100vw - 24px), calc((100vh - 170px) * 210 / 297));
+    }
+
+    .preview-page.format-a5 {
+        width: min(440px, calc(100vw - 24px), calc((100vh - 170px) * 148 / 210));
+    }
+
+    .preview-page.format-a5-booklet {
+        width: min(780px, calc(100vw - 24px), calc((100vh - 170px) * 297 / 210));
     }
 
     .page-nav { padding: 0 8px 8px; }

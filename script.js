@@ -7,20 +7,31 @@
         totalPuzzles: 4,
         puzzlesPerPage: 4,
         solutionsMultiplier: 5,
+        format: 'a4',
         puzzles: [],
         sessionHistory: new Set(),
         currentPage: 0
     };
 
-    function getTotalPages() {
-        const puzzlePages = Math.ceil(state.totalPuzzles / state.puzzlesPerPage);
+    function getLogicalPageCount(count = state.totalPuzzles) {
+        const puzzlePages = Math.ceil(count / state.puzzlesPerPage);
         const solutionsPerPage = state.puzzlesPerPage * state.solutionsMultiplier;
-        const solutionPages = Math.ceil(state.totalPuzzles / solutionsPerPage);
+        const solutionPages = Math.ceil(count / solutionsPerPage);
         return puzzlePages + solutionPages;
     }
 
+    function getTotalPages() {
+        const count = state.puzzles.length > 0 ? state.puzzles.length : state.totalPuzzles;
+        const logicalTotal = getLogicalPageCount(count);
+        if (state.format === 'a5-booklet') {
+            return Math.max(4, Math.ceil(logicalTotal / 4) * 4) / 2;
+        }
+        return logicalTotal;
+    }
+
     function getPuzzlePageCount() {
-        return Math.ceil(state.totalPuzzles / state.puzzlesPerPage);
+        const count = state.puzzles.length > 0 ? state.puzzles.length : state.totalPuzzles;
+        return Math.ceil(count / state.puzzlesPerPage);
     }
 
     const $ = (id) => document.getElementById(id);
@@ -31,6 +42,10 @@
     const quantityModeGroup = document.querySelector('.qty-mode-group');
     const pageCountInfo = $('page-count-info');
     const puzzleCountInfo = $('puzzle-count-info');
+    const bookletSheetInfo = $('booklet-sheet-info');
+    const sheetCountInfo = $('sheet-count-info');
+    const sheetLabel = $('sheet-label');
+    const bookletSheetLabel = $('booklet-sheet-label');
     const generateBtn = $('generate-btn');
     const downloadBtn = $('download-btn');
     const previewStage = $('preview-stage');
@@ -48,6 +63,7 @@
         setupPuzzlesStepper();
         setupPerPage();
         setupSolutionsPerPage();
+        setupFormat();
         updateSummary();
 
         generateBtn.addEventListener('click', handleGenerate);
@@ -137,6 +153,7 @@
                     state.totalPuzzles = pages * state.puzzlesPerPage;
                 }
                 
+                updateSummary();
                 if (state.puzzles.length > 0) {
                     const total = getTotalPages();
                     if (state.currentPage >= total) {
@@ -144,8 +161,6 @@
                     }
                     renderPreview();
                     updateNav();
-                } else {
-                    updateSummary();
                 }
             });
         });
@@ -157,7 +172,8 @@
                 document.querySelectorAll('.sol-pp-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 state.solutionsMultiplier = parseInt(btn.dataset.solPp, 10);
-                
+
+                updateSummary();
                 if (state.puzzles.length > 0) {
                     const total = getTotalPages();
                     if (state.currentPage >= total) {
@@ -165,8 +181,26 @@
                     }
                     renderPreview();
                     updateNav();
-                } else {
-                    updateSummary();
+                }
+            });
+        });
+    }
+
+    function setupFormat() {
+        document.querySelectorAll('.format-btn[data-format]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.format-btn[data-format]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.format = btn.dataset.format;
+
+                updateSummary();
+                if (state.puzzles.length > 0) {
+                    const total = getTotalPages();
+                    if (state.currentPage >= total) {
+                        state.currentPage = total - 1;
+                    }
+                    renderPreview();
+                    updateNav();
                 }
             });
         });
@@ -180,6 +214,16 @@
         document.getElementById('page-label').textContent = pageText;
         document.getElementById('puzzle-label').textContent = puzText;
         puzzleCountInfo.textContent = state.totalPuzzles;
+
+        if (state.format === 'a5-booklet') {
+            const logicalTotal = getLogicalPageCount(state.totalPuzzles);
+            const sheets = Math.max(1, Math.ceil(logicalTotal / 4));
+            sheetCountInfo.textContent = sheets;
+            sheetLabel.textContent = sheets === 1 ? 'A4 sheet' : 'A4 sheets';
+            bookletSheetInfo.hidden = false;
+        } else {
+            bookletSheetInfo.hidden = true;
+        }
 
         if (state.quantityMode === 'pages') {
             puzzlesValue.value = ppc;
@@ -221,7 +265,7 @@
     function handleDownload() {
         if (state.puzzles.length === 0) return;
         try {
-            window.SudokuPDF.export(state.puzzles, state.difficulty, state.puzzlesPerPage, state.solutionsMultiplier);
+            window.SudokuPDF.export(state.puzzles, state.difficulty, state.puzzlesPerPage, state.solutionsMultiplier, state.format);
         } catch (err) {
             console.error(err);
         }
@@ -236,6 +280,35 @@
         updateNav();
     }
 
+    function buildLogicalPages() {
+        const N = state.puzzles.length;
+        const ppc = Math.ceil(N / state.puzzlesPerPage);
+        const solutionsPerPage = state.puzzlesPerPage * state.solutionsMultiplier;
+        const spc = Math.ceil(N / solutionsPerPage);
+        const totalLogical = ppc + spc;
+
+        const pages = [];
+        for (let i = 0; i < ppc; i++) {
+            pages.push({
+                isSolution: false,
+                pageIdx: i,
+                pageNum: i + 1,
+                totalLogical,
+                totalSectionPages: ppc
+            });
+        }
+        for (let i = 0; i < spc; i++) {
+            pages.push({
+                isSolution: true,
+                pageIdx: i,
+                pageNum: ppc + i + 1,
+                totalLogical,
+                totalSectionPages: spc
+            });
+        }
+        return pages;
+    }
+
     function updateNav() {
         const total = getTotalPages();
         const cur = state.currentPage;
@@ -243,40 +316,53 @@
         navNext.disabled = cur === total - 1;
 
         navDots.innerHTML = '';
-        const ppc = getPuzzlePageCount();
-        for (let i = 0; i < total; i++) {
-            const dot = document.createElement('button');
-            dot.className = 'nav-dot';
-            if (i === cur) dot.classList.add('active');
-            if (i >= ppc) dot.classList.add('solution');
-            dot.addEventListener('click', () => {
-                state.currentPage = i;
-                renderPreview();
-                updateNav();
+        if (state.format === 'a5-booklet') {
+            const logicalPages = buildLogicalPages();
+            const spreads = window.SudokuPDF.getBookletSpreads(logicalPages);
+            spreads.forEach((spread, i) => {
+                const dot = document.createElement('button');
+                dot.className = 'nav-dot';
+                if (i === cur) dot.classList.add('active');
+                const hasSolution = (spread.left && spread.left.isSolution) || (spread.right && spread.right.isSolution);
+                const hasPuzzle = (spread.left && !spread.left.isSolution) || (spread.right && !spread.right.isSolution);
+                if (hasSolution && !hasPuzzle) dot.classList.add('solution');
+                const sideLabel = spread.side === 'front' ? 'Front' : 'Back';
+                dot.title = `Sheet ${spread.sheetNumber} · ${sideLabel}`;
+                dot.addEventListener('click', () => {
+                    state.currentPage = i;
+                    renderPreview();
+                    updateNav();
+                });
+                navDots.appendChild(dot);
             });
-            navDots.appendChild(dot);
+        } else {
+            const ppc = getPuzzlePageCount();
+            for (let i = 0; i < total; i++) {
+                const dot = document.createElement('button');
+                dot.className = 'nav-dot';
+                if (i === cur) dot.classList.add('active');
+                if (i >= ppc) dot.classList.add('solution');
+                dot.addEventListener('click', () => {
+                    state.currentPage = i;
+                    renderPreview();
+                    updateNav();
+                });
+                navDots.appendChild(dot);
+            }
         }
     }
 
-    function renderPreview() {
-        previewStage.innerHTML = '';
-
-        if (state.puzzles.length === 0) return;
+    function buildLogicalPageHTML(pageSpec) {
+        if (!pageSpec) {
+            return '<div class="booklet-blank">Blank page</div>';
+        }
 
         const N = state.puzzles.length;
-        const ppc = getPuzzlePageCount();
-        const cur = state.currentPage;
         const diffText = state.difficulty.charAt(0).toUpperCase() + state.difficulty.slice(1);
-        const total = getTotalPages();
+        const { isSolution, pageIdx, pageNum, totalLogical, totalSectionPages } = pageSpec;
 
-        const isSolution = cur >= ppc;
-        const pageIdx = isSolution ? cur - ppc : cur;
-        
         const solutionsPerPage = state.puzzlesPerPage * state.solutionsMultiplier;
         const currentPerPage = isSolution ? solutionsPerPage : state.puzzlesPerPage;
-
-        const pageEl = document.createElement('div');
-        pageEl.className = 'preview-page layout-dynamic';
 
         const slots = [];
         for (let g = 0; g < currentPerPage; g++) {
@@ -324,16 +410,41 @@
         }
 
         const sectionLabel = isSolution ? 'Solutions' : 'Puzzles';
-        const totalSectionPages = isSolution ? Math.ceil(N / solutionsPerPage) : ppc;
-        pageEl.innerHTML = ''
+        return ''
             + '<div class="page-header">'
             + '<div class="page-title">' + sectionLabel + '</div>'
             + '<div class="page-subtitle">' + diffText + ' · Page ' + (pageIdx + 1) + ' of ' + totalSectionPages + '</div>'
             + '</div>'
             + slotsHTML
             + '<div class="page-footer">'
-            + '<span>' + (cur + 1) + ' / ' + total + '</span>'
+            + '<span>' + pageNum + ' / ' + totalLogical + '</span>'
             + '</div>';
+    }
+
+    function renderPreview() {
+        previewStage.innerHTML = '';
+
+        if (state.puzzles.length === 0) return;
+
+        const logicalPages = buildLogicalPages();
+        const pageEl = document.createElement('div');
+
+        if (state.format === 'a5-booklet') {
+            const spreads = window.SudokuPDF.getBookletSpreads(logicalPages);
+            const spread = spreads[state.currentPage];
+            pageEl.className = 'preview-page layout-dynamic format-a5-booklet';
+            pageEl.innerHTML = ''
+                + '<div class="booklet-half">' + buildLogicalPageHTML(spread.left) + '</div>'
+                + '<div class="booklet-half">' + buildLogicalPageHTML(spread.right) + '</div>';
+
+            const sideLabel = spread.side === 'front' ? 'Front' : 'Back';
+            bookletSheetLabel.textContent = `Sheet ${spread.sheetNumber} · ${sideLabel}`;
+            bookletSheetLabel.hidden = false;
+        } else {
+            pageEl.className = 'preview-page layout-dynamic' + (state.format === 'a5' ? ' format-a5' : '');
+            pageEl.innerHTML = buildLogicalPageHTML(logicalPages[state.currentPage]);
+            bookletSheetLabel.hidden = true;
+        }
 
         previewStage.appendChild(pageEl);
     }

@@ -9,7 +9,7 @@ A client-side Sudoku puzzle generator and PDF worksheet creator built with vanil
 - **Difficulty Selection**: Choose between Easy, Medium, and Hard presets, adjusting the number of pre-filled numbers (givens).
 - **Custom Layouts**: Select how many puzzles to display per page (1, 2, or 4 grid layouts).
 - **Live Preview**: Review the generated puzzles and pages in-browser before export.
-- **PDF Export**: Save the generated puzzles as a formatted A4/Letter portrait PDF.
+- **PDF Export & Print Formats**: Export as **A4** portrait single pages (default), **A5** portrait single pages, or **A5 Booklet** (A4 landscape sheets split in the center with saddle-stitch imposition for double-sided folding).
 - **Solutions Page**: All solutions are grouped together and appended at the end of the PDF rather than being interleaved.
 - **Privacy and Uniqueness**:
   - **Offline**: Runs entirely in the browser without any network requests or server backend.

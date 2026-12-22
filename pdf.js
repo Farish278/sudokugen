@@ -4,7 +4,7 @@
 (function () {
     'use strict';
 
-    function getLayout(n) {
+    function getLayout(n, pageWidth = 210) {
         let cols, rows, size;
         if (n <= 1) {
             cols = 1; rows = 1; size = 90;
@@ -47,6 +47,7 @@
         const gapX = cols > 1 ? (210 - 2 * marginX - cols * size) / (cols - 1) : 0;
         const gapY = rows > 1 ? (endY - startY - rows * size) / (rows - 1) : 0;
 
+        const scale = pageWidth / 210;
         const positions = [];
         for (let r = 0; r < rows; r++) {
             const y = startY + r * (size + gapY);
@@ -61,59 +62,95 @@
                 } else {
                     x = cols > 1 ? marginX + c * (size + gapX) : (210 - size) / 2;
                 }
-                positions.push({ x, y });
+                positions.push({ x: x * scale, y: y * scale });
             }
         }
-        return { size, positions };
+        return { size: size * scale, baseSize: size, positions };
     }
 
-    function exportToPDF(puzzles, difficulty, puzzlesPerPage = 4, solutionsMultiplier = 5) {
+    function getBookletSpreads(logicalPages) {
+        const count = logicalPages.length;
+        const paddedCount = Math.max(4, Math.ceil(count / 4) * 4);
+        const padded = logicalPages.slice();
+        while (padded.length < paddedCount) {
+            padded.push(null);
+        }
+
+        const spreads = [];
+        const sheetCount = paddedCount / 4;
+        for (let k = 0; k < sheetCount; k++) {
+            // Front side of A4 landscape sheet: Left = back-half page, Right = front-half page
+            spreads.push({
+                left: padded[paddedCount - 1 - 2 * k],
+                right: padded[2 * k],
+                sheetNumber: k + 1,
+                side: 'front'
+            });
+            // Back side of A4 landscape sheet (duplex, flip on short edge)
+            spreads.push({
+                left: padded[2 * k + 1],
+                right: padded[paddedCount - 2 - 2 * k],
+                sheetNumber: k + 1,
+                side: 'back'
+            });
+        }
+        return spreads;
+    }
+
+    function exportToPDF(puzzles, difficulty, puzzlesPerPage = 4, solutionsMultiplier = 5, format = 'a4') {
         const { jsPDF } = window.jspdf;
+
+        const isBooklet = format === 'a5-booklet';
+        const isA5 = format === 'a5';
+
         const doc = new jsPDF({
-            orientation: 'portrait',
+            orientation: isBooklet ? 'landscape' : 'portrait',
             unit: 'mm',
-            format: 'a4'
+            format: isA5 ? 'a5' : 'a4'
         });
+
+        const pageWidth = isBooklet ? 148.5 : (isA5 ? 148 : 210);
+        const scale = pageWidth / 210;
 
         const N = puzzles.length;
         const totalPuzzlePages = Math.ceil(N / puzzlesPerPage);
 
         const solutionsPerPage = puzzlesPerPage * solutionsMultiplier;
         const totalSolutionPages = Math.ceil(N / solutionsPerPage);
-        const totalPages = totalPuzzlePages + totalSolutionPages;
+        const totalLogicalPages = totalPuzzlePages + totalSolutionPages;
 
-        const puzzleLayout = getLayout(puzzlesPerPage);
-        const solutionLayout = getLayout(solutionsPerPage);
+        const puzzleLayout = getLayout(puzzlesPerPage, pageWidth);
+        const solutionLayout = getLayout(solutionsPerPage, pageWidth);
 
-        function drawHeader(title, pageNum, totalPages) {
+        function drawHeader(title, pageNum, totalPages, offsetX) {
             // Header Title
             doc.setFont("Helvetica", "bold");
-            doc.setFontSize(20);
+            doc.setFontSize(20 * scale);
             doc.setTextColor(33, 37, 41); // Dark charcoal
-            doc.text(title, 20, 18);
+            doc.text(title, offsetX + 20 * scale, 18 * scale);
 
             // Subtitle / Info
             doc.setFont("Helvetica", "normal");
-            doc.setFontSize(10);
+            doc.setFontSize(10 * scale);
             doc.setTextColor(108, 117, 125); // Muted grey
             const diffText = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
-            doc.text(`Difficulty: ${diffText}`, 20, 24);
+            doc.text(`Difficulty: ${diffText}`, offsetX + 20 * scale, 24 * scale);
 
             // Footer / Page Number
-            doc.setFontSize(9);
+            doc.setFontSize(9 * scale);
             doc.setTextColor(140, 140, 140);
-            doc.text(`Page ${pageNum} of ${totalPages}`, 190, 285, { align: 'right' });
+            doc.text(`Page ${pageNum} of ${totalPages}`, offsetX + 190 * scale, 285 * scale, { align: 'right' });
         }
 
-        function drawSudokuGrid(board, startX, startY, size, givensBoard = null) {
+        function drawSudokuGrid(board, startX, startY, size, baseSize, givensBoard = null) {
             const cellSize = size / 9;
 
             // Draw grid lines
             for (let i = 0; i <= 9; i++) {
                 const coord = i * cellSize;
                 const isThick = (i % 3 === 0);
-                
-                doc.setLineWidth(isThick ? 0.65 : 0.2);
+
+                doc.setLineWidth((isThick ? 0.65 : 0.2) * scale);
                 doc.setDrawColor(40, 40, 40); // Dark grey lines
 
                 // Horizontal line
@@ -123,7 +160,8 @@
             }
 
             // Draw numbers
-            const fontSize = size > 80 ? 17 : (size > 60 ? 14 : 11);
+            const baseFontSize = baseSize > 80 ? 17 : (baseSize > 60 ? 14 : 11);
+            const fontSize = baseFontSize * scale;
 
             for (let r = 0; r < 9; r++) {
                 for (let c = 0; c < 9; c++) {
@@ -150,66 +188,98 @@
             }
         }
 
-        // 1. Generate Puzzle Pages
-        for (let pageIdx = 0; pageIdx < totalPuzzlePages; pageIdx++) {
-            if (pageIdx > 0) {
-                doc.addPage();
+        function drawFoldLine() {
+            doc.setDrawColor(205, 205, 205);
+            doc.setLineWidth(0.15);
+            if (typeof doc.setLineDashPattern === 'function') {
+                doc.setLineDashPattern([2, 2], 0);
             }
-            const pageNum = pageIdx + 1;
-            drawHeader("Sudoku Puzzles", pageNum, totalPages);
-
-            // Draw up to puzzlesPerPage puzzles on this page
-            for (let gridIdx = 0; gridIdx < puzzlesPerPage; gridIdx++) {
-                const puzzleIdx = pageIdx * puzzlesPerPage + gridIdx;
-                if (puzzleIdx >= N) break;
-
-                const pos = puzzleLayout.positions[gridIdx];
-                const gridHeight = puzzleLayout.size;
-
-                // Draw Puzzle Label
-                doc.setFont("Helvetica", "bold");
-                doc.setFontSize(12);
-                doc.setTextColor(33, 37, 41);
-                doc.text(`Puzzle #${puzzleIdx + 1}`, pos.x, pos.y - 4);
-
-                // Draw Puzzle Grid
-                drawSudokuGrid(puzzles[puzzleIdx].puzzle, pos.x, pos.y, gridHeight);
+            doc.line(148.5, 4, 148.5, 206);
+            if (typeof doc.setLineDashPattern === 'function') {
+                doc.setLineDashPattern([], 0);
             }
         }
 
-        // 2. Generate Solution Pages
-        for (let pageIdx = 0; pageIdx < totalSolutionPages; pageIdx++) {
-            doc.addPage();
-            const pageNum = totalPuzzlePages + pageIdx + 1;
-            drawHeader("Sudoku Solutions", pageNum, totalPages);
+        function renderLogicalPage(pageSpec, offsetX) {
+            if (!pageSpec) return;
 
-            // Draw up to solutionsPerPage solutions on this page
-            for (let gridIdx = 0; gridIdx < solutionsPerPage; gridIdx++) {
-                const puzzleIdx = pageIdx * solutionsPerPage + gridIdx;
+            const isSolution = pageSpec.type === 'solution';
+            const title = isSolution ? "Sudoku Solutions" : "Sudoku Puzzles";
+            drawHeader(title, pageSpec.pageNum, totalLogicalPages, offsetX);
+
+            const layout = isSolution ? solutionLayout : puzzleLayout;
+            const perPage = isSolution ? solutionsPerPage : puzzlesPerPage;
+
+            for (let gridIdx = 0; gridIdx < perPage; gridIdx++) {
+                const puzzleIdx = pageSpec.pageIdx * perPage + gridIdx;
                 if (puzzleIdx >= N) break;
 
-                const pos = solutionLayout.positions[gridIdx];
-                const gridHeight = solutionLayout.size;
+                const pos = layout.positions[gridIdx];
+                const gridSize = layout.size;
+                const drawX = offsetX + pos.x;
+                const drawY = pos.y;
 
-                // Draw Solution Label
+                // Draw Label
                 doc.setFont("Helvetica", "bold");
-                doc.setFontSize(12);
-                doc.setTextColor(40, 167, 69); // Green Accent for solutions
-                doc.text(`Solution #${puzzleIdx + 1}`, pos.x, pos.y - 4);
-
-                // Draw Solution Grid
-                drawSudokuGrid(puzzles[puzzleIdx].solution, pos.x, pos.y, gridHeight, puzzles[puzzleIdx].puzzle);
+                doc.setFontSize(12 * scale);
+                if (isSolution) {
+                    doc.setTextColor(40, 167, 69); // Green Accent for solutions
+                    doc.text(`Solution #${puzzleIdx + 1}`, drawX, drawY - 4 * scale);
+                    drawSudokuGrid(puzzles[puzzleIdx].solution, drawX, drawY, gridSize, layout.baseSize, puzzles[puzzleIdx].puzzle);
+                } else {
+                    doc.setTextColor(33, 37, 41);
+                    doc.text(`Puzzle #${puzzleIdx + 1}`, drawX, drawY - 4 * scale);
+                    drawSudokuGrid(puzzles[puzzleIdx].puzzle, drawX, drawY, gridSize, layout.baseSize);
+                }
             }
+        }
+
+        // Build logical pages list (puzzles first, then solutions)
+        const logicalPages = [];
+        for (let pageIdx = 0; pageIdx < totalPuzzlePages; pageIdx++) {
+            logicalPages.push({
+                type: 'puzzle',
+                pageIdx,
+                pageNum: pageIdx + 1
+            });
+        }
+        for (let pageIdx = 0; pageIdx < totalSolutionPages; pageIdx++) {
+            logicalPages.push({
+                type: 'solution',
+                pageIdx,
+                pageNum: totalPuzzlePages + pageIdx + 1
+            });
+        }
+
+        if (isBooklet) {
+            const spreads = getBookletSpreads(logicalPages);
+            spreads.forEach((spread, idx) => {
+                if (idx > 0) {
+                    doc.addPage();
+                }
+                renderLogicalPage(spread.left, 0);
+                renderLogicalPage(spread.right, 148.5);
+                drawFoldLine();
+            });
+        } else {
+            logicalPages.forEach((pageSpec, idx) => {
+                if (idx > 0) {
+                    doc.addPage();
+                }
+                renderLogicalPage(pageSpec, 0);
+            });
         }
 
         // Save PDF
-        doc.save(`SudokuGen_${difficulty}_${N}_puzzles.pdf`);
+        const suffix = isBooklet ? '_A5_booklet' : (isA5 ? '_A5' : '');
+        doc.save(`SudokuGen_${difficulty}_${N}_puzzles${suffix}.pdf`);
     }
 
     // Expose to window
     window.SudokuPDF = {
         export: exportToPDF,
-        getLayout: getLayout
+        getLayout: getLayout,
+        getBookletSpreads: getBookletSpreads
     };
 
 })();
