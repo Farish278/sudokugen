@@ -390,7 +390,8 @@
             slots.push({ label, board, givens, slotIdx: g, isSolution });
         }
 
-        const layout = window.SudokuPDF.getLayout(currentPerPage);
+        const isA5Mode = state.format === 'a5' || state.format === 'a5-booklet';
+        const layout = window.SudokuPDF.getLayout(currentPerPage, 210, isA5Mode);
 
         let slotsHTML = '';
         for (const s of slots) {

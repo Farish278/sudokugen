@@ -4,7 +4,7 @@
 (function () {
     'use strict';
 
-    function getLayout(n, pageWidth = 210) {
+    function getLayout(n, pageWidth = 210, isA5Mode = false) {
         let cols, rows, size;
         if (n <= 1) {
             cols = 1; rows = 1; size = 90;
@@ -32,8 +32,33 @@
         let startY = 35;
         let endY = 275;
 
-        // Fine-tuning to match original hardcoded layouts exactly
-        if (cols === 2 && rows === 4 && size === 55) {
+        if (isA5Mode) {
+            // Maximize puzzle size and minimize wasted space on A5 / A5 Booklet pages
+            marginX = 12;
+            startY = 30;
+            endY = 276;
+            const availW = 210 - 2 * marginX;
+            const availH = endY - startY;
+            const minGapX = cols > 1 ? 8 : 0;
+            const minGapY = rows > 1 ? (rows >= 5 ? 7 : 10) : 0;
+            const maxByW = (availW - (cols - 1) * minGapX) / cols;
+            const maxByH = (availH - (rows - 1) * minGapY) / rows;
+            size = Math.max(size, Math.floor(Math.min(maxByW, maxByH)));
+            if (n <= 1) {
+                size = Math.min(size, 160);
+            }
+            // Vertically center single-row or 2x2 layouts when there is extra vertical room
+            if (rows === 1) {
+                startY = startY + (availH - size) / 2;
+                endY = startY + size;
+            } else if (cols === 2 && rows === 2 && availH - 2 * size > 40) {
+                const targetGapY = 28;
+                const totalH = 2 * size + targetGapY;
+                startY = startY + (availH - totalH) / 2;
+                endY = startY + totalH;
+            }
+        } else if (cols === 2 && rows === 4 && size === 55) {
+            // Fine-tuning to match original hardcoded A4 layouts exactly
             startY = 32;
             endY = 280.5;
         } else if (cols === 1 && rows === 2 && size === 75) {
@@ -119,8 +144,9 @@
         const totalSolutionPages = Math.ceil(N / solutionsPerPage);
         const totalLogicalPages = totalPuzzlePages + totalSolutionPages;
 
-        const puzzleLayout = getLayout(puzzlesPerPage, pageWidth);
-        const solutionLayout = getLayout(solutionsPerPage, pageWidth);
+        const isA5Mode = isA5 || isBooklet;
+        const puzzleLayout = getLayout(puzzlesPerPage, pageWidth, isA5Mode);
+        const solutionLayout = getLayout(solutionsPerPage, pageWidth, isA5Mode);
 
         function drawHeader(title, pageNum, totalPages, offsetX) {
             // Header Title
