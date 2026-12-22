@@ -62,6 +62,10 @@
                     <button class="format-btn" data-format="a5" title="A5 portrait single pages">A5</button>
                     <button class="format-btn" data-format="a5-booklet" title="A5 booklet on A4 landscape (split in center)">A5 Booklet</button>
                 </div>
+                <button class="booklet-help-btn" id="booklet-help-btn" type="button" hidden aria-label="How to print A5 booklet" title="How to print A5 booklet">
+                    <span class="booklet-help-icon" aria-hidden="true">?</span>
+                    <span class="booklet-help-text">Print guide</span>
+                </button>
             </div>
 
             <span class="toolbar-divider" aria-hidden="true"></span>
@@ -110,6 +114,48 @@
             <span>Generating&hellip;</span>
         </div>
     </main>
+
+    <div class="modal-backdrop" id="booklet-help-modal" hidden>
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="booklet-modal-title">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title" id="booklet-modal-title">How to print an A5 Booklet</h2>
+                    <p class="modal-subtitle">A4 landscape sheets · fold along the dashed center line</p>
+                </div>
+                <button class="modal-close" id="booklet-modal-close" type="button" aria-label="Close print guide">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="guide-tabs" role="tablist" aria-label="Printing method">
+                    <button class="guide-tab active" type="button" role="tab" aria-selected="true" data-guide-mode="duplex">
+                        <span class="guide-tab-title">Duplex Printing</span>
+                        <span class="guide-tab-sub">Double-sided printer</span>
+                    </button>
+                    <button class="guide-tab" type="button" role="tab" aria-selected="false" data-guide-mode="manual">
+                        <span class="guide-tab-title">Manual Printing</span>
+                        <span class="guide-tab-sub">Single-sided printer</span>
+                    </button>
+                </div>
+
+                <div class="anim-stage" id="guide-anim-stage" data-mode="duplex" data-step="0" aria-live="polite">
+                    <div class="anim-badge" id="guide-anim-badge"></div>
+
+                    <div class="anim-viewport" id="guide-anim-viewport">
+                        <!-- Rendered dynamically per step for crisp, reliable 3D animations -->
+                    </div>
+
+                    <div class="anim-controls">
+                        <button class="anim-ctrl-btn" id="guide-prev-btn" type="button" aria-label="Previous step">←</button>
+                        <button class="anim-ctrl-btn anim-play-btn" id="guide-play-btn" type="button" aria-label="Pause animation" title="Pause / Play">❚❚</button>
+                        <div class="anim-progress-dots" id="guide-progress-dots"></div>
+                        <button class="anim-ctrl-btn" id="guide-next-btn" type="button" aria-label="Next step">→</button>
+                    </div>
+                </div>
+
+                <ol class="guide-steps" id="guide-steps-list"></ol>
+            </div>
+        </div>
+    </div>
 
     <script src="lib/jspdf.umd.min.js"></script>
     <script src="solver.js"></script>
